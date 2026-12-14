@@ -1,0 +1,19 @@
+# Python caches and build outputs
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# run outputs, logs, data and weights (never committed)
+runs/
+*.log
+*.pt
+*.tar.gz
+*.npz
+*.vcf
+*.vcf.gz
+*.tsv.gz
+model_weights/
