@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 from . import __version__
-from .registry import MODELS
+from .registry import DEFAULT_MODEL, MODELS
 
 LOGGER = logging.getLogger("loris")
 
@@ -45,11 +45,13 @@ def _log_path(out: str) -> str:
 
 
 def _add_model_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("-m", "--model", required=True, choices=sorted(MODELS), help="LORIS model")
+    p.add_argument("-m", "--model", default=DEFAULT_MODEL, choices=sorted(MODELS),
+                   help=f"LORIS model (default {DEFAULT_MODEL}, bundled)")
     p.add_argument("--members", nargs="+", metavar="NAME",
                    help="ensemble members to use (default all; e.g. m1)")
     p.add_argument("--weights-dir", help="folder with <model>/<model>.<member>.pt "
-                   "(default $LORIS_HOME or ~/.cache/loris)")
+                   "(default $LORIS_HOME or ~/.cache/loris; spliceai-loris falls back to the copy "
+                   "bundled with the package when the folder has none)")
     p.add_argument("--device", help="torch device (default cuda if available, else cpu)")
     p.add_argument("--batch-size", type=int, help="windows per forward pass "
                    "(default 32 SpliceAI / Pangolin, 64 SpliceBERT)")
@@ -71,11 +73,7 @@ def cmd_download(args: argparse.Namespace) -> None:
     from .weights import download
 
     _setup_logging(None)
-    names = sorted(MODELS) if args.model == "all" else [args.model]
-    if args.source and len(names) > 1:
-        raise SystemExit("--source takes one model")
-    for name in names:
-        download(name, source=args.source, weights_dir=args.weights_dir)
+    download(source=args.source, weights_dir=args.weights_dir)
 
 
 def cmd_predict(args: argparse.Namespace) -> None:
@@ -158,11 +156,13 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("download", help="download and verify model weights",
-                       description="Fetch model_weights.<model>.tar.gz from Zenodo (or --source), "
-                       "check its sha256 and that of every member, unpack into the weights "
-                       "directory. Skips models already present and verified.")
-    p.add_argument("model", choices=[*sorted(MODELS), "all"])
-    p.add_argument("--source", help="tarball URL, file:// URL or local path (default: Zenodo)")
+                       description="Fetch model_weights.tar.gz (469 MB) from Zenodo (or "
+                       "--source), check its sha256, unpack pangolin-loris and splicebert-loris "
+                       "into the weights directory and check every member's sha256. Skips the "
+                       "fetch when both are already present and verified. spliceai-loris is "
+                       "bundled with the package and needs no download.")
+    p.add_argument("--source", help="URL, file:// URL or local path of model_weights.tar.gz "
+                   "(default: Zenodo)")
     p.add_argument("--weights-dir", help="destination (default $LORIS_HOME or ~/.cache/loris)")
     p.set_defaults(func=cmd_download)
 

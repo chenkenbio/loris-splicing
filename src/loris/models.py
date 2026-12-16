@@ -24,7 +24,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from .registry import ACCEPTOR, DONOR, ModelSpec, get_spec
+from .registry import ACCEPTOR, DEFAULT_MODEL, DONOR, ModelSpec, get_spec
 from .weights import resolve_weights_dir, verify_member
 
 LOGGER = logging.getLogger(__name__)
@@ -259,17 +259,20 @@ class LorisModel:
         return out
 
 
-def load_model(name: str, weights_dir: str | None = None, members: Sequence[str] | None = None,
-               device: str = "cpu", fp16: bool = False, batch_size: int | None = None) -> LorisModel:
+def load_model(name: str = DEFAULT_MODEL, weights_dir: str | None = None,
+               members: Sequence[str] | None = None, device: str = "cpu", fp16: bool = False,
+               batch_size: int | None = None) -> LorisModel:
     """Load a released LORIS model (every member, or a subset), checking each file's sha256.
 
     Parameters
     ----------
-    name : str
-        ``spliceai-loris``, ``pangolin-loris`` or ``splicebert-loris``.
+    name : str, default "spliceai-loris"
+        ``spliceai-loris`` (bundled with the package), ``pangolin-loris`` or
+        ``splicebert-loris``.
     weights_dir : str, optional
         Folder holding ``<name>/<name>.<member>.pt`` (default ``$LORIS_HOME``, else
-        ``~/.cache/loris``; ``loris download`` fills it).
+        ``~/.cache/loris``; ``loris download`` fills it). A bundled model (SpliceAI-LORIS) the
+        folder lacks is read from the copy bundled with the package, for any folder.
     members : sequence of str, optional
         Member subset (default all; e.g. ``["m1"]`` for the shuffle-test weight of the figures).
     device : str, default "cpu"
@@ -284,7 +287,7 @@ def load_model(name: str, weights_dir: str | None = None, members: Sequence[str]
     LorisModel
     """
     spec = get_spec(name)
-    root = resolve_weights_dir(weights_dir)
+    root = resolve_weights_dir(weights_dir, name)
     names = list(spec.members) if members is None else list(members)
     unknown = [m for m in names if m not in spec.members]
     if unknown:

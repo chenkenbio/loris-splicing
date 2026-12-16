@@ -12,9 +12,11 @@ configuration stored in each checkpoint.
 
 ## Model weights
 
-The weights that `loris download` fetches from Zenodo are not part of this repository. Each
-LORIS model was fine-tuned on GENCODE lncRNA splice sites, starting from a published model, so
-the terms of that model also apply to the LORIS weights derived from it:
+The SpliceAI-LORIS weights are bundled in this repository (`src/loris/model_weights/`, with the
+licence texts in its `LICENSES/`); the Pangolin-LORIS and SpliceBERT-LORIS weights are not, and
+`loris download` fetches them from Zenodo (<https://doi.org/10.5281/zenodo.25136445>,
+`model_weights.tar.gz`). Each LORIS model was fine-tuned on GENCODE lncRNA splice sites, starting
+from a published model, so the terms of that model also apply to the LORIS weights derived from it:
 
 | LORIS weights | derived from | terms of the base model |
 |---|---|---|

@@ -11,9 +11,11 @@ dist/
 runs/
 *.log
 *.pt
+!src/loris/model_weights/**/*.pt
 *.tar.gz
 *.npz
 *.vcf
 *.vcf.gz
 *.tsv.gz
 model_weights/
+!src/loris/model_weights/

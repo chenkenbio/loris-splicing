@@ -1,0 +1,6 @@
+{
+  "window": 5000,
+  "flank": 5000,
+  "model": "vanilla",
+  "flanking": 5000
+}

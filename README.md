@@ -1,5 +1,10 @@
 # loris-splicing
 
+Preprint: Chen K, He C, Zhou J, Chen M. *LORIS: learning from non-coding RNA reduces reading frame
+bias and improves splice-variant prediction.* bioRxiv (2026),
+<https://doi.org/10.64898/2026.12.14.773968>. Weights: Zenodo,
+[10.5281/zenodo.25136445](https://doi.org/10.5281/zenodo.25136445).
+
 LORIS (LncRNA-Optimized, Reading frame-Insensitive Splicing prediction) models: splice-site
 models fine-tuned on lncRNA splice sites, which reduces their reliance on the 3-nt reading-frame
 periodicity of coding exons. This package provides the three released models and three tools:
@@ -34,22 +39,36 @@ moves P by up to about 2e-3).
 
 ## Weights
 
+SpliceAI-LORIS is bundled with the package (`src/loris/model_weights/`, 5 × 2.9 MB), works right
+after install and is the default model (`-m` is optional). Pangolin-LORIS and SpliceBERT-LORIS
+are on Zenodo ([10.5281/zenodo.25136445](https://doi.org/10.5281/zenodo.25136445)), in one
+tarball `model_weights.tar.gz` (469 MB, every model):
+
 ```bash
-loris download spliceai-loris            # or pangolin-loris, splicebert-loris, all
+loris download
 ```
 
-Downloads `model_weights.<model>.tar.gz` from Zenodo ([DOI]), checks its sha256 and that of every
-member, and unpacks its `model_weights/` folder (`README.md` with the weights' terms,
-`SHA256SUMS`, `<model>/config.json`, `<model>/<model>.<member>.pt`) into `$LORIS_HOME` (default
-`~/.cache/loris`).
-`--source` takes another URL, a `file://` URL or a local path of the tarball; `--weights-dir DIR`
-(every command) reads or writes another folder, e.g. an unpacked `model_weights/` folder of the
-manuscript deposit. Every member's sha256 is checked again at load time.
+fetches the tarball once, checks its sha256, unpacks `pangolin-loris/` and `splicebert-loris/`
+(with `README.md`, `SHA256SUMS` and `LICENSES/`) into `$LORIS_HOME` (default `~/.cache/loris`) and
+checks every member's sha256. `--source` reads the tarball from another URL, a `file://` URL or a
+local path (a tarball sha256 mismatch then only warns; the member checks still apply). Or download
+and unpack it yourself:
+
+```bash
+wget https://zenodo.org/records/25136445/files/model_weights.tar.gz
+tar xzf model_weights.tar.gz
+loris predict -m pangolin-loris --weights-dir model_weights ...
+```
+
+`--weights-dir DIR` (every command) reads or writes another folder laid out as
+`<model>/<model>.<member>.pt`. A weights folder (`$LORIS_HOME` or `--weights-dir`) without a
+`spliceai-loris/` falls back to the bundled copy. Every member's sha256 is checked again at load
+time.
 
 ## Splice-site prediction
 
 ```bash
-loris predict -m spliceai-loris --sequence ACGT... -o out.tsv
+loris predict --sequence ACGT... -o out.tsv                      # spliceai-loris, the default
 loris predict -m spliceai-loris --fasta seqs.fa -o out.tsv.gz
 loris predict -m pangolin-loris -g GRCh38.fa --region chr7:117,480,000-117,500,000:+ -o out.npz
 loris predict -m splicebert-loris -g GRCh38.fa --bed regions.bed -o out.tsv
@@ -145,7 +164,7 @@ import loris
 from loris.genome import Genome
 from loris.variants import score_exon_pairs, score_delta
 
-model = loris.load_model("spliceai-loris", device="cuda")            # LorisModel, 5 members
+model = loris.load_model("spliceai-loris", device="cuda")            # LorisModel, 5 members (default model)
 p = loris.predict_sequence(model, "ACGT" * 3000)                       # (12000, 2) donor, acceptor
 g = Genome("GRCh38.fa")
 v = {"chrom": "chr10", "pos": 89010753, "ref": "G", "alt": "A", "strand": "+"}    # FAS exon 6
@@ -170,7 +189,7 @@ LORIS_WEIGHTS_DIR=/path/to/model_weights pytest tests/test_equivalence.py
 ```
 
 The equivalence tests run only when the weights are found (`$LORIS_WEIGHTS_DIR`, else the
-default weights folder).
+default weights folder; SpliceAI-LORIS falls back to the bundled copy, so its tests always run).
 
 ## Acknowledgements
 
@@ -180,9 +199,15 @@ and [Pangolin](https://github.com/tkzeng/Pangolin) (Zeng and Li, *Genome Biology
 
 ## Citation
 
-[citation of the LORIS manuscript]. Weights: Zenodo, [DOI].
+Chen K, He C, Zhou J, Chen M. LORIS: learning from non-coding RNA reduces reading frame bias and
+improves splice-variant prediction. *bioRxiv* (2026). <https://doi.org/10.64898/2026.12.14.773968>
+
+Weights: Zenodo, <https://doi.org/10.5281/zenodo.25136445>.
 
 ## License
 
-Academic research use only; see [`LICENSE`](LICENSE). The weights derive from SpliceAI,
+Code: academic research use only; see [`LICENSE`](LICENSE). The weights derive from SpliceAI,
 Pangolin and SpliceBERT, whose terms also apply: see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+The bundled SpliceAI-LORIS weights (`src/loris/model_weights/`) are CC BY-NC 4.0, like the
+SpliceAI weights they were fine-tuned from (non-commercial use; licence texts in
+`src/loris/model_weights/LICENSES/`).

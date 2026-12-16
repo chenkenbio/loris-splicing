@@ -18,8 +18,8 @@ splicebert-loris   seed2020 .. seed2024    900       300    300
 =================  ======================  ========  =====  ============
 
 Weight files are ``<model>/<model>.<member>.pt`` inside the weights directory (the layout of the
-``model_weights/`` folder in the Zenodo tarball ``model_weights.<model>.tar.gz`` and in the
-manuscript).
+``model_weights/`` folder of the Zenodo tarball ``model_weights.tar.gz``, which holds every model,
+and of the SpliceAI-LORIS copy bundled in ``loris/model_weights/``).
 
 Author: Ken Chen (chenkenbio@gmail.com)
 """
@@ -32,17 +32,15 @@ from dataclasses import dataclass
 CHANNELS: dict[int, str] = {0: "none", 1: "donor", 2: "acceptor"}
 DONOR, ACCEPTOR = 1, 2
 
-#: Zenodo record of the weights (placeholders until the DOI is minted)
-DOI: str | None = None              # e.g. "10.5281/zenodo.XXXXXXX"
-ZENODO_RECORD: str | None = None    # e.g. "https://zenodo.org/records/XXXXXXX"
+#: model used when none is given (bundled with the package)
+DEFAULT_MODEL = "spliceai-loris"
 
-#: sha256 of each Zenodo tarball ``model_weights.<model>.tar.gz`` (``None``: not checked; fill in
-#: after the final pack). The member file sha256 are in :data:`MODELS`.
-TARBALL_SHA256: dict[str, str | None] = {
-    "spliceai-loris": "4c658047f91891eaa59ce114d59c8f130dfb47759694e9384097171f5daea425",
-    "pangolin-loris": "0523733ecdbed8b3e1054b4696b41736214df709b98c829a12cf809effe583f9",
-    "splicebert-loris": "43cab6cb384bc395956711dfc137984bf26b97e4ef280771e70da4dd8e68a668",
-}
+#: Zenodo record of the weights (one tarball ``model_weights.tar.gz`` holds every model)
+DOI = "10.5281/zenodo.25136445"
+ZENODO_RECORD = "https://zenodo.org/records/25136445"
+TARBALL = "model_weights.tar.gz"
+TARBALL_SHA256 = "1d3fa7ee587fa859890b8a88fcca1b67ec9530b67b6754db05f68ce7468ba35b"
+TARBALL_URL = f"{ZENODO_RECORD}/files/{TARBALL}"
 
 
 @dataclass(frozen=True)
@@ -61,8 +59,6 @@ class ModelSpec:
         Input length (nt).
     flank : int
         Context nt on each side of the output window.
-    tarball_sha256 : str or None
-        sha256 of the Zenodo tarball (from :data:`TARBALL_SHA256`).
     """
 
     name: str
@@ -70,24 +66,11 @@ class ModelSpec:
     members: dict[str, str]
     input_len: int
     flank: int
-    tarball_sha256: str | None = None
 
     @property
     def window(self) -> int:
         """Output window length (positions predicted per input)."""
         return self.input_len - 2 * self.flank
-
-    @property
-    def tarball(self) -> str:
-        """Zenodo file name of the weights."""
-        return f"model_weights.{self.name}.tar.gz"
-
-    @property
-    def url(self) -> str | None:
-        """Download URL of the tarball (``None`` until the Zenodo record exists)."""
-        if ZENODO_RECORD is None:
-            return None
-        return f"{ZENODO_RECORD}/files/{self.tarball}?download=1"
 
     def member_file(self, member: str) -> str:
         """Weight file of one member, relative to the weights directory."""
@@ -107,7 +90,6 @@ MODELS: dict[str, ModelSpec] = {
         },
         input_len=15000,
         flank=5000,
-        tarball_sha256=TARBALL_SHA256["spliceai-loris"],
     ),
     "pangolin-loris": ModelSpec(
         name="pangolin-loris",
@@ -128,7 +110,6 @@ MODELS: dict[str, ModelSpec] = {
         },
         input_len=15000,
         flank=5000,
-        tarball_sha256=TARBALL_SHA256["pangolin-loris"],
     ),
     "splicebert-loris": ModelSpec(
         name="splicebert-loris",
@@ -142,7 +123,6 @@ MODELS: dict[str, ModelSpec] = {
         },
         input_len=900,
         flank=300,
-        tarball_sha256=TARBALL_SHA256["splicebert-loris"],
     ),
 }
 
