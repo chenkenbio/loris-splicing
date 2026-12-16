@@ -38,7 +38,7 @@ from .shuffle import (
     stopfree_chunk_order,
 )
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "MODELS", "N_SHUFFLES", "PD_K", "PP_K", "anchor_split_span", "block_shuffle", "decode",

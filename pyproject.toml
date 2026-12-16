@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loris-splicing"
-version = "0.1.0"
+version = "1.0.0"
 description = "LORIS splice-site models (SpliceAI-, Pangolin- and SpliceBERT-LORIS): block-shuffle reading-frame test, splice-site prediction and VCF scoring"
 readme = "README.md"
 authors = [{ name = "Ken Chen", email = "chenkenbio@gmail.com" }]
